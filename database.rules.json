@@ -1,0 +1,14 @@
+{
+    "rules": {
+      "rooms": {
+        ".read": true,
+        ".write": "auth == null", 
+        "$roomId": {
+          "players": {
+            ".validate": "newData.children().size() <= 10"
+          }
+        }
+      }
+    }
+  }
+  

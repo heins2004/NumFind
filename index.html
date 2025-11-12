@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NumFind 🎯</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 id="gameTitle">🎯 NumFind</h1>
+      <p class="tagline">Click the correct number before anyone else!</p>
+    </header>
+    <section id="modeSelection">
+      <h2>Select Mode</h2>
+      <div class="mode-buttons">
+        <button id="singlePlayerBtn">Solo Mode</button>
+        <button id="localMultiplayerBtn">Local Mode</button>
+        <button id="onlineMultiplayerBtn">Online Mode</button>
+      </div>
+    </section>
+
+    <section id="modeOptions" class="hidden">
+      <!-- Single Player -->
+      <div id="singlePlayerOptions" class="hidden mode-option">
+        <h3>Solo Mode</h3>
+        <p>Play against the AI bot!</p>
+        <div id="difficultyButtons" class="vertical-options">
+          <button class="difficulty-btn active" data-difficulty="easy">🟢 Easy</button>
+          <button class="difficulty-btn" data-difficulty="medium">🟡 Medium</button>
+          <button class="difficulty-btn" data-difficulty="hard">🔴 Hard</button>
+        </div>
+        <br>
+        <button id="startSinglePlayer">▶ Start Game</button>
+      </div>
+
+      <!-- Local Multiplayer -->
+      <div id="localMultiplayerOptions" class="hidden mode-option">
+        <h3>Local Mode</h3>
+        <p>Play with your friends on the same system!</p>
+        <label>Number of Players (max 7):</label>
+        <input type="number" id="playerCount" min="2" max="7" value="2" />
+        <div id="playerNamesContainer" class="vertical-options"></div>
+        <br>
+        <button id="confirmPlayers">▶ Start Game</button>
+      </div>
+
+      <!-- Online Multiplayer -->
+      <div id="onlineMultiplayerOptions" class="hidden mode-option">
+        <h3 style="color: rgb(101, 108, 130); font-size: larger;">Online Mode</h3>
+        <p style="color: #a38787;">Connect with others in real-time using a unique room code.</p>
+        <div class="vertical-options">
+          <button id="createRoomBtn">🟢 Create Room</button>
+          <button id="joinRoomBtn">🔵 Join Room</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Game Area ===== -->
+    <section id="gameArea" class="hidden">
+      <div class="top-bar">
+        <div id="targetContainer">
+          <span id="targetText">Target:</span>
+          <span id="targetNumber">--</span>
+        </div>
+
+        <div id="roomDisplay" class="room-display hidden">
+          <span>🏠 Room:</span> <strong id="activeRoomId">--</strong>
+        </div>
+
+        <div id="scoreboard">
+          <h3>Scoreboard</h3>
+          <div id="playersArea"></div>
+        </div>
+      </div>
+
+      <div id="boardContainer">
+        <div id="board" class="circle-board" role="grid" aria-label="Number board"></div>
+        <div id="winnerDisplay" class="hidden" aria-live="polite"></div>
+      </div>
+
+      <div class="bottom-bar">
+        <button id="backToMenuBtn">🏠 Back to Menu</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== Point Selection (for local multiplayer) ===== -->
+  <div id="pointSelectionOverlay" class="overlay hidden">
+    <div class="overlay-box">
+      <h2>🏆 Who found it?</h2>
+      <div id="pointPlayerList"></div>
+      <button id="cancelPointSelection">Cancel</button>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay hidden">
+    <div class="overlay-content">
+      <h2 id="overlayTitle" style="color: rgb(101, 108, 130);">Online Multiplayer</h2>
+
+      <div style="display:flex; justify-content:center; gap:15px; margin-top:15px;">
+        <div id="createForm" class="overlay-form hidden" style="margin:0; ">
+          <input type="text" id="hostNameInput" placeholder="Enter your name" />
+          <button id="confirmCreateBtn" style="border: 2px solid #ffcc00; background: rgb(11, 91, 155);">Create Room</button>
+        </div>
+      
+        <div id="joinForm" class="overlay-form hidden" style="margin:0;">
+          <input type="text" id="playerNameInput" placeholder="Enter your name" />
+          <input type="text" id="roomIdInput" placeholder="Enter Room ID" />
+          <button id="confirmJoinBtn" style="border: 2px solid #ffcc00; background: rgb(11, 91, 155)#ffcc00;">Join Room</button>
+        </div>
+      </div>
+      
+
+      <div id="roomInfo" class="hidden">
+        <p style="color: #a38787;">✅ Room Created!</p>
+        <p style="color: #a38787;">Your Room ID:</p>
+        <div class="room-id-box " style="background:rgb(11, 91, 155); border:2px solid #ffcc00; ">
+          <span id="roomIdDisplay" style="color:#ffcc00;"></span>
+          <button id="copyRoomId" >📋</button>
+        </div>
+        <p style="color: #a38787;">Share this Room ID with your friends.</p>
+        <button id="enterRoomBtn"
+        style="display:inline-block; vertical-align:middle; margin-right:15px; background:rgb(11, 91, 155); border:2px solid #ffcc00; color:#ffcc00; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:bold;">
+  Enter Room
+</button>
+
+<button id="closeOverlay"
+        style="display:inline-block; vertical-align:middle; background:rgb(11, 91, 155); border:2px solid #ffcc00; color:#ffcc00; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:bold;">
+  Cancel
+</button>
+</div>
+
+    </div>
+  </div>
+
+<div id="readyOverlay" class="overlay hidden">
+  <div class="overlay-card">
+    <h2 style="color:rgb(101, 108, 130);">⚡ Get Ready!</h2>
+<p id="readyRoomDisplayBottom" class="room-display-text">
+  🔑 Room Code: <strong id="readyRoomIdBottom">--</strong>
+</p>
+  
+    <div id="readyList" ></div>
+    <button id="readyBtn">✅ I'm Ready</button>
+
+    
+  </div>
+</div>
+
+
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
