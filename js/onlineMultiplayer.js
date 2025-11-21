@@ -1,4 +1,5 @@
 import { createBoard } from "./utils.js";
+import { sounds } from "./sound.js";
 import { db, ref, set, update, get, onValue, child, serverTimestamp } from "./firebase.js";
 
 export function startOnlineMultiplayerGame() {
@@ -241,7 +242,7 @@ if (data.winner) {
   } catch {}
 
   if (!finished) {
-    endGame(`🏆 ${data.winner} Wins the Game 🎉`);
+    endGame(` ${data.winner} Wins!`);
   }
 }
 
@@ -259,44 +260,68 @@ if (data.winner) {
     if (!data || !data.started || !clickable || finished) return;
     if (data.scoreFlash) return; 
     clickable = false;
-
-    if (val === data.target) {
-
-       el.style.background = "#00aa44";
-       el.style.color = "#ffffff";
-       el.style.border = "2px solid #00ff66";
- 
-       setTimeout(() => {
-         el.style.background = "";
-         el.style.color = "";
-       }, 900);
-      const pPath = child(roomRef, `players/${playerId}`);
-      const pSnap = await get(pPath);
-      const newScore = (pSnap.val()?.score || 0) + 1;
-
+  
+    // ==========================
+    // ✔️ WRONG CLICK SOUND
+    // ==========================
+    if (val !== data.target) {
+      try { sounds.wrong.currentTime = 0; sounds.wrong.play(); } catch {}
+      el.classList.add("wrong");
+      setTimeout(() => {
+        el.classList.remove("wrong");
+        clickable = true;
+      }, 300);
+      return;
+    }
+  
+    // ==========================
+    // ✔️ CORRECT CLICK SOUND
+    // ==========================
+    try { sounds.correct.currentTime = 0; sounds.correct.play(); } catch {}
+  
+    // Temporary green highlight
+    el.style.background = "#00aa44";
+    el.style.color = "#ffffff";
+    el.style.border = "2px solid #00ff66";
+  
+    setTimeout(() => {
+      el.style.background = "";
+      el.style.color = "";
+      el.style.border = "";
+    }, 900);
+  
+    // Score logic
+    const pPath = child(roomRef, `players/${playerId}`);
+    const pSnap = await get(pPath);
+    const newScore = (pSnap.val()?.score || 0) + 1;
+  
+    // WINNER CHECK
+    if (newScore >= WIN_SCORE) {
+      finished = true;
       await update(roomRef, {
         [`players/${playerId}/score`]: newScore,
+        winner: playerName,
+        started: false,
         scoreFlash: {
           name: playerName,
           target: data.target,
           at: serverTimestamp()
         }
       });
-
-      if (newScore >= WIN_SCORE) {
-        await update(roomRef, { winner: playerName }); 
-        return;
-      }
-    
-    } else {
-    
-      el.classList.add("wrong");
-      setTimeout(() => {
-        el.classList.remove("wrong");
-        clickable = true;
-      }, 300);
+      return;
     }
+  
+    // Normal correct score
+    await update(roomRef, {
+      [`players/${playerId}/score`]: newScore,
+      scoreFlash: {
+        name: playerName,
+        target: data.target,
+        at: serverTimestamp()
+      }
+    });
   }
+  
 
   function handleScoreFlash(flash) {
 
@@ -310,7 +335,7 @@ if (data.winner) {
     lastFlashHandledAt = flash.at;
 
     const old = targetNumber.textContent;
-    targetNumber.textContent = `🏆 ${flash.name} scored a point!`;
+    targetNumber.textContent = ` ${flash.name} scored!`;
     clickable = false;
 
     setTimeout(async () => {
@@ -391,7 +416,7 @@ if (data.winner) {
       board.innerHTML = "";
       targetNumber.textContent = "--";
     
-      winnerDisplay.textContent = `🏆 ${last.name} Wins (last player remaining) 🎉`;
+      winnerDisplay.textContent = `🏆 ${last.name} Wins! `;
       winnerDisplay.classList.remove("hidden");
       backToMenuBtn.classList.remove("hidden");
 
@@ -447,7 +472,7 @@ if (data.winner) {
           tag = " (reconnecting...)";
         }
 
-        div.textContent = `${p.name}${tag}: ${p.score || 0}${p.isHost ? " (host)" : ""}`;
+        div.textContent = `${p.name}${tag}: ${p.score || 0}${p.isHost ? "" : ""}`;
         playersArea.appendChild(div);
       });
   }
