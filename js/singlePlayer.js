@@ -1,4 +1,6 @@
 import { createBoard } from "./utils.js";
+import { sounds } from "./sound.js";
+
 
 export function startSinglePlayerGame({ board, targetNumber, winnerDisplay, playersArea }) {
   console.log("🎮 Single Player Mode Started (final)");
@@ -55,41 +57,55 @@ const difficulty = activeBtn ? activeBtn.dataset.difficulty : "easy";
       clickable = false;
       botScore++;
       updateScore();
-      checkGameEnd("🤖 Bot found it first!");
+      checkGameEnd("Bot got a point");
     }, botDelay);
   }
 
   function handleClick(e) {
     if (gameOver || !clickable) return;
-
+  
     const el = e.currentTarget;
     const value = Number(el.dataset.value);
+  
     if (value === currentTarget) {
       clickable = false;
-
-    el.style.background = "#00aa44";
-    el.style.color = "#ffffff";
-    el.style.border = "2px solid #00ff66";
+  
+      // 🔊 Correct sound
+      sounds.correct.currentTime = 0;
+      sounds.correct.play();
+  
+      // 💡 Green flash
+      el.style.background = "#00aa44";
+      el.style.color = "#ffffff";
+      el.style.border = "2px solid #00ff66";
+  
       if (botTimer) {
         clearTimeout(botTimer);
         botTimer = null;
       }
-
+  
       playerScore++;
       updateScore();
-      checkGameEnd("🎉 You found it!");
-    } else {
+      checkGameEnd("You got a point");
+    } 
+    else {
+      // 🔊 Wrong sound
+      sounds.wrong.currentTime = 0;
+      sounds.wrong.play();
+  
+      // ❌ Wrong flash
       el.classList.add("wrong");
       setTimeout(() => el.classList.remove("wrong"), 500);
     }
   }
+  
 
   function checkGameEnd(message) {
     if (playerScore >= 10 || botScore >= 10) {
       gameOver = true;
       clickable = false;
       if (botTimer) clearTimeout(botTimer);
-
+  
       board.innerHTML = "";
       targetNumber.classList.add("hidden");
       winnerDisplay.classList.remove("hidden");
@@ -98,8 +114,20 @@ const difficulty = activeBtn ? activeBtn.dataset.difficulty : "easy";
       updateScore();
       return;
     }
-
+  
     targetNumber.textContent = message;
-    setTimeout(nextRound, 1000);
+  
+    setTimeout(() => {
+      resetColors();   // 🔥 FIX: Remove the green highlight from old numbers
+      nextRound();
+    }, 1000);
   }
+  function resetColors() {
+    document.querySelectorAll(".num").forEach(el => {
+      el.style.background = "";
+      el.style.color = "";
+      el.style.border = "";
+    });
+  }
+  
 }

@@ -33,6 +33,7 @@
     border-radius: 12px;
     padding: 1.5rem;
     box-shadow: 0 0 10px rgba(0, 200, 255, 0.2);
+    margin-top: 90px;
   }
   
   header h1 {
@@ -116,12 +117,19 @@
     background: var(--border-color);
     padding: 0.5rem 1rem;
     border-radius: 6px;
+    height: 50px;          /* FIXED HEIGHT — UI will never move */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 10px;
+    overflow: hidden; 
   }
   
   #targetNumber {
     color: var(--accent2);
     font-weight: bold;
     font-size: 1.5rem;
+    white-space: nowrap;
   }
   
   #scoreboard {
@@ -636,4 +644,25 @@
   margin-bottom: 10px;
   background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
   border: 2px solid #e6dfc6;
+}
+/* Floating Logo - Top Right */
+#logoHeader {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 9999;
+
+  /* Add spacing under the logo so UI does not overlap */
+  padding-bottom: 60px;
+}
+
+/* Round Logo Styling */
+#logoHeader img {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%; /* ROUND */
+  object-fit: cover;
+  backdrop-filter: blur(6px);
+  padding: 6px;
+
 }

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://numfind-007.web.app/sitemap.xml
